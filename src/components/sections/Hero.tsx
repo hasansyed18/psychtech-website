@@ -9,12 +9,61 @@ import {
 } from "lucide-react";
 import { Container } from "../common/Container";
 import { Button } from "../common/Button";
-import { useState, type PointerEvent } from "react";
+import { useEffect, useState, type PointerEvent } from "react";
 
 export default function Hero() {
+  const [isFocused, setIsFocused] = useState(false);
   const [pointer, setPointer] = useState({ x: 0, y: 0 });
 
-const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+const [scrollStage, setScrollStage] = useState(0);
+
+useEffect(() => {
+  let locked = false;
+  let touchStartY = 0;
+  let unlockTimer: ReturnType<typeof setTimeout>;
+
+  const advanceStage = (direction: number) => {
+    if (locked) return;
+
+    locked = true;
+
+    setScrollStage((current) => (current + direction + 4) % 4);
+
+    unlockTimer = setTimeout(() => {
+      locked = false;
+    }, 850);
+  };
+
+  const handleWheel = (event: WheelEvent) => {
+    if (Math.abs(event.deltaY) < 20) return;
+    advanceStage(event.deltaY > 0 ? 1 : -1);
+  };
+
+  const handleTouchStart = (event: TouchEvent) => {
+    touchStartY = event.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (event: TouchEvent) => {
+    const difference = touchStartY - event.changedTouches[0].clientY;
+
+    if (Math.abs(difference) > 45) {
+      advanceStage(difference > 0 ? 1 : -1);
+    }
+  };
+
+  window.addEventListener("wheel", handleWheel, { passive: true });
+  window.addEventListener("touchstart", handleTouchStart, { passive: true });
+  window.addEventListener("touchend", handleTouchEnd, { passive: true });
+
+  return () => {
+    window.removeEventListener("wheel", handleWheel);
+    window.removeEventListener("touchstart", handleTouchStart);
+    window.removeEventListener("touchend", handleTouchEnd);
+    clearTimeout(unlockTimer);
+  };
+}, []);
+
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
   const rect = event.currentTarget.getBoundingClientRect();
 
   const x = (event.clientX - rect.left) / rect.width;
@@ -26,12 +75,56 @@ const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
   });
 };
   return (
-    <section className="relative isolate overflow-hidden bg-mint-50">
+    <section
+  className={`hero-section relative isolate overflow-hidden bg-mint-50 ${
+    isFocused ? "hero-is-focused" : ""
+  }`}
+>
       {/* Background decoration */}
       <div className="pointer-events-none absolute -right-40 -top-40 -z-10 h-[550px] w-[550px] rounded-full bg-mint-200/50 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-48 -left-40 -z-10 h-[450px] w-[450px] rounded-full bg-emerald-100/70 blur-3xl" />
 
-      <Container>
+
+{/* Focus waves — emerge from behind the prism */}
+
+<svg
+  className="hero-tech-field"
+  viewBox="0 0 1440 700"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+>
+  {/* Flowing energy waves */}
+  <g className="tech-waves">
+    <path
+      className="tech-wave wave-one"
+      d="M 1050 350 C 900 200, 760 120, 580 150 S 230 240, 0 110"
+    />
+    <path
+      className="tech-wave wave-two"
+      d="M 1050 370 C 900 500, 760 610, 540 560 S 180 460, 0 650"
+    />
+  </g>
+
+  {/* Circuit traces */}
+  <g className="tech-circuits">
+    <path d="M 1000 340 L 925 285 L 855 285 L 815 245" />
+    <path d="M 1040 330 L 1110 245 L 1200 245 L 1250 195" />
+    <path d="M 1045 385 L 1130 465 L 1225 465 L 1285 525" />
+    <path d="M 990 400 L 900 490 L 820 490 L 775 535" />
+    <path d="M 1070 350 L 1170 350 L 1235 300 L 1330 300" />
+
+    {/* Connection nodes */}
+    <circle cx="815" cy="245" r="4" />
+    <circle cx="1250" cy="195" r="4" />
+    <circle cx="1285" cy="525" r="4" />
+    <circle cx="775" cy="535" r="4" />
+    <circle cx="1330" cy="300" r="4" />
+  </g>
+</svg>
+
+
+
+      <Container className="relative z-10">
         <div className="grid min-h-[680px] items-center gap-16 py-20 lg:grid-cols-2 lg:py-24">
 
           {/* Left: Hero content */}
@@ -90,121 +183,129 @@ const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
 
           
 
-{/* Right: Interactive glass showcase */}
+
+{/* Right: Layered PsychTech glass prism */}
 <div
-  className="relative mx-auto flex aspect-square w-full max-w-[540px] items-center justify-center"
+  className={`prism-scene ${isFocused ? "is-focused" : ""}`}
   onPointerMove={handlePointerMove}
-  onPointerLeave={() => setPointer({ x: 0, y: 0 })}
+  onPointerEnter={() => setIsFocused(true)}
+  onPointerLeave={() => {
+    setIsFocused(false);
+    setPointer({ x: 0, y: 0 });
+  }}
 >
-  {/* Ambient glow */}
-  <div className="absolute h-[85%] w-[85%] rounded-full bg-mint-200/60 blur-3xl" />
+  {/* Ambient lighting */}
+  <div className="absolute inset-[10%] rounded-full bg-mint-200/60 blur-3xl" />
 
-  {/* Background rings */}
-  <div className="absolute h-[82%] w-[82%] rounded-full border border-emerald-200/50" />
-  <div className="absolute h-[68%] w-[68%] rounded-full border border-emerald-200/40" />
+  {/* Ground shadow */}
+  <div className="prism-shadow" />
 
-  {/* Main glass cuboid */}
+  {/* Rear glass layer */}
   <div
-    className="glass-cuboid relative z-10 flex aspect-square w-[48%] items-center justify-center"
+    className="prism-layer prism-back"
+    style={{
+      transform: `translate(${24 + pointer.x * 3}px, ${15 + pointer.y * 3}px) rotate(${5 + pointer.x * 1.5}deg)`,
+    }}
+  />
+
+  {/* Middle glass layer */}
+  <div
+    className="prism-layer prism-middle"
+    style={{
+      transform: `translate(${-15 + pointer.x * 2}px, ${-8 + pointer.y * 2}px) rotate(${-4 + pointer.y}deg)`,
+    }}
+  />
+
+  {/* Main glass panel */}
+  <div
+    className="prism-front"
     style={{
       transform: `
-        perspective(900px)
-        rotateX(${pointer.y * -7}deg)
-        rotateY(${pointer.x * 9}deg)
-        translateZ(0)
+        rotateX(${pointer.y * -5}deg)
+        rotateY(${pointer.x * 7}deg)
+         scale(${isFocused ? 1.045 : 1})
       `,
     }}
   >
-    {/* Logo sealed inside the glass */}
     <img
       src={logo}
-      alt="PsychTech official logo"
-      className="relative z-10 h-[65%] w-[65%] object-contain"
+      alt="PsychTech Club logo"
+      className="prism-logo"
       draggable={false}
     />
 
-    {/* Glass reflection */}
-    <div className="glass-reflection" />
+    <div className="prism-highlight" />
+    <div className="prism-edge-light" />
   </div>
 
-  {/* Floating glass capsules */}
-  <div
-    className="glass-capsule capsule-learn"
-    style={{
-      transform: `translate3d(${pointer.x * -15}px, ${pointer.y * -12}px, 0)`,
-    }}
-  >
-    LEARN
+
+
+{/* 3D orbital rings behind the prism */}
+<div className="orbit-rings" aria-hidden="true">
+  <div className="orbit-ring orbit-ring-inner" />
+  <div className="orbit-ring orbit-ring-outer" />
+</div>
+
+{/* Four words orbiting the logo */}
+<div className="word-orbit-track">
+  <div className="word-orbit-anchor word-top">
+    <span>LEARN</span>
   </div>
 
-  <div
-    className="glass-capsule capsule-connect"
-    style={{
-      transform: `translate3d(${pointer.x * 13}px, ${pointer.y * -9}px, 0)`,
-    }}
-  >
-    CONNECT
+  <div className="word-orbit-anchor word-right">
+    <span>CONNECT</span>
   </div>
 
-  <div
-    className="glass-capsule capsule-innovate"
-    style={{
-      transform: `translate3d(${pointer.x * 16}px, ${pointer.y * 12}px, 0)`,
-    }}
-  >
-    INNOVATE
+  <div className="word-orbit-anchor word-bottom">
+    <span>INNOVATE</span>
   </div>
 
-  <div
-    className="glass-capsule capsule-build"
-    style={{
-      transform: `translate3d(${pointer.x * -13}px, ${pointer.y * 15}px, 0)`,
-    }}
-  >
-    BUILD
+  <div className="word-orbit-anchor word-left">
+    <span>BUILD</span>
   </div>
+</div>
+
+
+{/* CARD A — changes position on scroll */}
+<div className={`scroll-card position-${scrollStage}`}>
+  <div className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/90 p-4 shadow-glass backdrop-blur-xl">
+    <div className="rounded-xl bg-mint-100 p-3 text-emerald-700">
+      <Code2 size={15} />
+    </div>
+    <div>
+      <p className="text-sm font-bold text-forest-900">
+        Do you have what it takes?
+      </p>
+      <p className="mt-1 text-xs text-muted">
+        Turn ideas into reality.
+      </p>
+    </div>
+  </div>
+</div>
+
+{/* CARD B — moves in the opposite direction */}
+<div className={`scroll-card position-${(2 + scrollStage) % 4}`}>
+  <div className="flex items-center gap-3 rounded-2xl border border-white/80 bg-white/90 p-4 shadow-glass backdrop-blur-xl">
+    <div className="rounded-xl bg-mint-100 p-3 text-emerald-700">
+      <Users size={15} />
+    </div>
+    <div>
+      <p className="text-sm font-bold text-forest-900">
+        Hop on board this epic journey!
+      </p>
+      <p className="mt-1 text-xs text-muted">
+        And level up like never before.
+      </p>
+    </div>
+  </div>
+</div>
+
 
   {/* Small decorative particles */}
-  <div className="absolute right-[8%] top-[10%] h-3 w-3 rounded-full bg-emerald-500 shadow-lg shadow-emerald-300" />
+  <div className="absolute right-[8%] top-[1%] h-3 w-3 rounded-full bg-emerald-500 shadow-lg shadow-emerald-300" />
   <div className="absolute bottom-[10%] left-[8%] h-3 w-3 rounded-full bg-mint-300" />
-
-
-
-            {/* Floating information cards */}
-            <div className="absolute left-0 top-[16%] rounded-2xl border border-white/80 bg-white/85 p-4 shadow-glass backdrop-blur-xl sm:p-5">
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-mint-100 p-3 text-emerald-700">
-                  <Code2 size={22} />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-forest-900">
-                    Do You Have What It Takes?
-                  </p>
-                  <p className="text-xs text-muted">
-                    Turn ideas into reality
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="absolute bottom-[15%] right-0 rounded-2xl border border-white/80 bg-white/85 p-4 shadow-glass backdrop-blur-xl sm:p-5">
-              <div className="flex items-center gap-3">
-                <div className="rounded-xl bg-mint-100 p-3 text-emerald-700">
-                  <Users size={22} />
-                </div>
-                <div>
-                  <p className="text-sm font-bold text-forest-900">
-                    A War Against Self!
-                  </p>
-                  <p className="text-xs text-muted">
-                    Onboard To This Journey
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="absolute right-[8%] top-[5%] h-4 w-4 rounded-full bg-emerald-500 shadow-lg shadow-emerald-300" />
-            <div className="absolute bottom-[8%] left-[12%] h-3 w-3 rounded-full bg-mint-300" />
+  <div className="absolute right-[8%] top-[5%] h-4 w-4 rounded-full bg-emerald-500 shadow-lg shadow-emerald-300" />
+  <div className="absolute bottom-[8%] left-[12%] h-3 w-3 rounded-full bg-mint-300" />
           </div>
         </div>
       </Container>
