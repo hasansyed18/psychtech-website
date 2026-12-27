@@ -1,0 +1,54 @@
+
+/* ==========================================
+   PSYTECH CLUB — DESIGN TOKENS
+   Version 1.0
+   ========================================== */
+
+@theme {
+  /* Brand colors */
+  --color-forest-950: #042F23;
+  --color-forest-900: #064E36;
+  --color-forest-800: #086342;
+
+  --color-emerald-700: #087A4B;
+  --color-emerald-600: #0D9660;
+  --color-emerald-500: #16A36A;
+
+  --color-mint-300: #8DEDBB;
+  --color-mint-200: #B7F5D5;
+  --color-mint-100: #DCFCEB;
+  --color-mint-50: #F0FDF5;
+
+  /* Neutral colors */
+  --color-ink: #102B22;
+  --color-muted: #64756C;
+  --color-border: #E2EEE7;
+  --color-white: #FFFFFF;
+
+  /* Typography */
+  --font-display: "Manrope", sans-serif;
+  --font-sans: "DM Sans", sans-serif;
+
+  /* Shadows */
+  --shadow-soft: 0 8px 30px rgba(6, 78, 54, 0.08);
+  --shadow-glass: 0 12px 40px rgba(6, 78, 54, 0.12);
+
+  /* Border radius */
+  --radius-card: 24px;
+}
+
+/* Runtime design variables */
+:root {
+  --brand-primary: #087A4B;
+  --brand-dark: #064E36;
+  --brand-light: #B7F5D5;
+
+  --surface-main: #FFFFFF;
+  --surface-soft: #F0FDF5;
+
+  --text-primary: #102B22;
+  --text-secondary: #64756C;
+
+  --page-max-width: 1440px;
+  --navbar-height: 84px;
+}
