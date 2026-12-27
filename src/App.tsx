@@ -14,7 +14,12 @@ function Site() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     const page = NAV_LINKS.find((link) => link.to === pathname);
-    document.title = page && pathname !== "/" ? `${page.label} · PsycTech Club` : "PsycTech Club";
+    document.title =
+  pathname === "/"
+    ? "PsycTech Club | Student Technology Community in Bidar"
+    : page
+      ? `${page.label} | PsycTech Club`
+      : "PsycTech Club";
   }, [pathname]);
 
   return (
