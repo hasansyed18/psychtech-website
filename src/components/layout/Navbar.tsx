@@ -1,83 +1,51 @@
-
-import { Link, NavLink } from "react-router";
-import { Menu, X } from "lucide-react";
 import { useState } from "react";
-import { Container } from "../common/Container";
-import { Button } from "../common/Button";
-import logo from "../../assets/branding/logo.png";
-
-const navLinks = [
-  { name: "Home", path: "/" },
-  { name: "About", path: "/about" },
-  { name: "Events", path: "/events" },
-  { name: "Projects", path: "/projects" },
-  { name: "Team", path: "/team" },
-];
+import { Link, NavLink } from "react-router";
+import { Menu, Users, X } from "lucide-react";
+import { BrandMark } from "../common/BrandMark";
+import { COMMUNITY_URL, NAV_LINKS } from "../../content/site";
 
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-white/85 backdrop-blur-xl">
-      <Container>
-        <nav className="flex h-20 items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <img src={logo} alt="PsychTech logo" className="h-11 w-11 object-contain" />
-            <span className="font-display text-xl font-extrabold text-forest-900">
-              PsychTech
-            </span>
-          </Link>
+    <header className="nav">
+      <div className="nav-inner">
+        <Link to="/" className="nav-brand" onClick={() => setOpen(false)}>
+          <BrandMark className="nav-mark" />
+          <span>
+            <strong>PsycTech Club</strong>
+            <small>Learn · Connect · Build · Innovate</small>
+          </span>
+        </Link>
 
-          <div className="hidden items-center gap-8 md:flex">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                className={({ isActive }) =>
-                  `text-sm font-semibold transition-colors ${
-                    isActive
-                      ? "text-emerald-700"
-                      : "text-muted hover:text-forest-900"
-                  }`
-                }
-              >
-                {link.name}
-              </NavLink>
-            ))}
-            <Link to="/collaborate">
-              <Button size="sm">Let's Collaborate</Button>
-            </Link>
-          </div>
-
-          <button
-            type="button"
-            className="rounded-lg p-2 text-forest-900 md:hidden"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-          >
-            {menuOpen ? <X size={25} /> : <Menu size={25} />}
-          </button>
+        <nav id="site-menu" className={`nav-links ${open ? "is-open" : ""}`}>
+          {NAV_LINKS.map(({ to, label }) => (
+            <NavLink key={to} to={to} end onClick={() => setOpen(false)}>
+              {label}
+            </NavLink>
+          ))}
+          <a className="btn btn-solid nav-join-menu" href={COMMUNITY_URL} target="_blank" rel="noreferrer">
+            <Users size={18} /> Join Community
+          </a>
         </nav>
 
-        {menuOpen && (
-          <div className="flex flex-col gap-4 border-t border-border py-5 md:hidden">
-            {navLinks.map((link) => (
-              <NavLink
-                key={link.path}
-                to={link.path}
-                onClick={() => setMenuOpen(false)}
-                className="font-semibold text-muted hover:text-emerald-700"
-              >
-                {link.name}
-              </NavLink>
-            ))}
-            <Link to="/collaborate" onClick={() => setMenuOpen(false)}>
-  <Button className="w-full">Let's Collaborate</Button>
-</Link>
-          </div>
-        )}
-      </Container>
+        <a className="btn btn-solid nav-join" href={COMMUNITY_URL} target="_blank" rel="noreferrer">
+          <Users size={18} /> Join Community
+        </a>
+
+        <button
+          type="button"
+          className="nav-toggle"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="site-menu"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {open ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
     </header>
   );
 }
+
+export { Navbar };
